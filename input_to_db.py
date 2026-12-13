@@ -26,11 +26,13 @@ Database column mapping:
   - Column 5 → word_type (optional, overrides auto-detection)
 
 Run with: python input_to_db.py
+Keep duplicates from other sources: python input_to_db.py --allow-duplicates
 """
 
 import os
 import re
 import sqlite3
+import sys
 import time
 from datetime import datetime, timezone
 
@@ -239,6 +241,8 @@ def parse_entry(text):
     # Verb with inline irregular forms: 'fahren, fuhr, gefahren'
     if ', ' in text:
         first = text.split(',')[0].strip()
+        if first.startswith('sich '):
+            first = first[5:]
         if ' ' not in first and re.search(r'(en|ern|ieren)$', first):
             parts = [p.strip() for p in text.split(', ')]
             wtype = provided_word_type or 'verb'
@@ -398,6 +402,10 @@ def main():
     with open(INPUT_FILE, 'r', encoding='utf-8') as f:
         lines = [l.strip() for l in f if l.strip()]
 
+    allow_duplicates = '--allow-duplicates' in sys.argv
+    if allow_duplicates:
+        print("⚠️   --allow-duplicates: existing words will be inserted again\n")
+
     added   = 0
     skipped = 0
     todos   = []
@@ -416,7 +424,7 @@ def main():
         display = f"{article} {word}" if article else word
 
         # ── Duplicate ──────────────────────────────────────────────────────────
-        if word_exists(conn, word, article):
+        if not allow_duplicates and word_exists(conn, word, article):
             if provided_translation and word_is_todo(conn, word, article):
                 english = normalize_translation(provided_translation, word_type)
                 notes = provided_notes or ''

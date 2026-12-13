@@ -24,13 +24,13 @@ def get_realms(conn):
     rows = conn.execute('SELECT id, name FROM realms ORDER BY id').fetchall()
     return rows
 
-def get_a1_words_without_realm(conn):
-    """Fetch A1 words that don't have a realm assigned yet."""
+def get_a2_words_without_realm(conn):
+    """Fetch A2 words that don't have a realm assigned yet."""
     rows = conn.execute('''
         SELECT id, word, article, english, word_type
         FROM vocab
-        WHERE source LIKE '%A1%' 
-          AND (realm IS NULL OR realm = '' OR realm = '[]')
+        WHERE source LIKE '%A2%' 
+          AND (realm_ids IS NULL OR realm_ids = '' OR realm_ids = '[]')
         ORDER BY id
     ''').fetchall()
     return rows
@@ -38,7 +38,7 @@ def get_a1_words_without_realm(conn):
 def assign_realm(conn, word_id, realm_id):
     """Assign a realm to a word."""
     conn.execute(
-        'UPDATE vocab SET realm = ?, updated_at = ? WHERE id = ?',
+        'UPDATE vocab SET realm_ids = ?, updated_at = ? WHERE id = ?',
         (realm_id, now(), word_id)
     )
     conn.commit()
@@ -63,7 +63,7 @@ def main():
         return
 
     # Get A1 words without realm
-    words = get_a1_words_without_realm(conn)
+    words = get_a2_words_without_realm(conn)
     if not words:
         print("✅  All A1 words have a realm assigned!")
         conn.close()

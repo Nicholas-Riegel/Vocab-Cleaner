@@ -261,6 +261,14 @@ python assign_realms.py
      - Reformat `Word (der/die/das)` → `der Word`
      - Strip `(Pl. X)` entirely — include plural after comma instead
      - Move `(nur Sg.)` / `(nur Pl.)` to notes column
+     - Delete module/section headings and stray fragments (e.g. `Modul 2 ...`, `Wichtige Wortverbindungen`, `Wenn zwei sich streiten, ...`); join entries wrapped over several lines; drop duplicates
+     - Expand `-`, `-e`, `-n`, `-"e` etc. into the full plural (`der Verlauf, Verläufe`)
+     - Verbs: column 1 is `infinitive, Präteritum, Partizip II` (Partizip II without `hat`/`ist`). Put the book's present-tense form and auxiliary (`verrät; Perfekt mit sein`) in notes. Reflexive verbs keep `sich` (`sich ausdrücken, drückte aus, ausgedrückt`)
+     - Verbs with a preposition (`kommunizieren mit`): store the plain verb and put `mit + Dat.` in notes
+     - Phrases / collocations (`auf den ersten Blick`, `Rücksicht nehmen auf`): keep as written in column 1 (no commas, so the parser doesn't split), word_type `phrase` in column 5, verb forms and case info (`nimmt, nahm, hat genommen; auf + Akk.`) in notes
+     - Always add a short English translation and a short natural example sentence
+     - Source/chapter/level are NOT in the file; `input_to_db.py` prompts for them
+     - Write the result with the file tools (create a temp file, then `mv` over `input.tsv`) and verify every line has 5 tab-separated columns: `awk -F'\t' '{print NF}' input.tsv | sort | uniq -c`
 
 4. **Check for new words**:
    ```bash
